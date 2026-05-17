@@ -2,6 +2,8 @@ import Link from "next/link";
 import SiteHeader from "@/components/SiteHeader";
 import { excerpt, formatDate, listEssays } from "@/lib/essays";
 
+export const dynamic = "force-dynamic";
+
 export default async function HomePage() {
   const essays = await listEssays();
 

@@ -4,6 +4,8 @@ import EssayEditor from "@/components/EssayEditor";
 import MarkdownBody from "@/components/MarkdownBody";
 import { formatDate, getEssay } from "@/lib/essays";
 
+export const dynamic = "force-dynamic";
+
 type Props = {
   params: Promise<{ id: string }>;
   searchParams: Promise<{ edit?: string }>;

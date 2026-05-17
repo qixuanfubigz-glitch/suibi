@@ -19,6 +19,7 @@ export default function EssayEditor({
   const [content, setContent] = useState(initialContent);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const mountedRef = useRef(false);
@@ -27,6 +28,7 @@ export default function EssayEditor({
     if (saving) return;
     setSaving(true);
     setSaved(false);
+    setError(null);
 
     try {
       if (id) {
@@ -35,20 +37,24 @@ export default function EssayEditor({
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ title, content }),
         });
-        if (!res.ok) throw new Error("保存失败");
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || "保存失败");
       } else {
         const res = await fetch("/api/essays", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ title, content }),
         });
-        if (!res.ok) throw new Error("保存失败");
-        const essay = await res.json();
-        router.replace(`/essays/${essay.id}`);
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || "保存失败");
+        router.replace(`/essays/${data.id}`);
+        router.refresh();
         return;
       }
       setSaved(true);
       setTimeout(() => setSaved(false), 2000);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "保存失败");
     } finally {
       setSaving(false);
     }
@@ -103,6 +109,11 @@ export default function EssayEditor({
           {saving ? "保存中…" : id ? "保存" : "发布"}
         </button>
         {saved && <span className="text-emerald-600">已保存</span>}
+        {error && (
+          <p className="w-full text-sm text-red-600" role="alert">
+            {error}
+          </p>
+        )}
         {id && (
           <button
             type="button"
